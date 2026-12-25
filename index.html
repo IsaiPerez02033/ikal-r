@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IKAL R">
+<title>IKAL R</title>
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<style>
+@font-face { font-family: Letra; src: url(letra.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62.5% 100%; }
+:root { --noche: #08060f; --tinta: #f4f1ea; --morado: #8f45ff; --agua: #3fd6ff; --ambar: #ffb224;
+  --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--noche); color: var(--tinta); overflow: hidden; overscroll-behavior: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%;
+  font: 600 17px/1.35 Letra, "Avenir Next Condensed", system-ui, sans-serif; font-stretch: 78%; }
+#canvas { position: fixed; inset: 0; display: block; outline: none; }
+#orillas { position: fixed; visibility: hidden; pointer-events: none; padding: var(--t) var(--r) var(--b) var(--l); }
+.capa { position: fixed; inset: 0 0 auto; height: 100dvh; background: var(--noche); overflow: hidden auto; display: grid; touch-action: pan-y; z-index: 5; transition: opacity .35s; }
+.inicio, .inicio body, .inicio .capa { height: 100vh; }
+.capa[hidden] { display: none; }
+.capa.va { opacity: 0; pointer-events: none; }
+.fondo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fondo i { position: absolute; top: -30%; height: 160%; width: 34vmax; transform: skewX(-14deg); background: linear-gradient(#8f45ff2e, #8f45ff00 70%); right: 4vmax; }
+.fondo i + i { width: 3px; right: 40vmax; background: linear-gradient(#3fd6ff00, #3fd6ff99, #3fd6ff00); }
+.caja { position: relative; margin: auto; width: min(100%, 1040px); padding: max(26px, var(--t)) max(28px, var(--r)) max(26px, var(--b)) max(28px, var(--l)); display: grid; gap: 22px 56px; align-items: center; }
+@media (orientation: landscape) and (min-width: 640px) { .caja { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.logo { width: min(100%, 460px); height: auto; display: block; }
+h1 { font-size: 30px; font-weight: 850; line-height: 1.05; margin: 0 0 8px; font-style: oblique 12deg; text-wrap: balance; }
+p { margin: 0 0 12px; color: #f4f1eac9; max-width: 44ch; }
+ol { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: n; }
+li { counter-increment: n; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; }
+li::before { content: counter(n); height: 28px; display: grid; place-items: center; background: #8f45ff; font-weight: 850; transform: skewX(-12deg); }
+li svg { width: 20px; height: 20px; vertical-align: -4px; margin: 0 2px; }
+button, .campo { font: inherit; font-weight: 800; color: var(--tinta); border: 0; min-height: 54px; width: 100%; max-width: 440px; display: block; margin: 0 0 10px; padding: 8px 22px; border-radius: 0; }
+button { background: #ffffff1c; transform: skewX(-9deg); cursor: pointer; }
+button > span { display: block; transform: skewX(9deg) ; font-style: oblique 10deg; }
+button small { display: block; font-weight: 550; font-size: 14px; opacity: .78; }
+button.si { background: var(--ambar); color: #1b1203; font-size: 21px; }
+button:active { filter: brightness(1.18); }
+button:focus-visible, .campo:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
+.campo { background: #ffffff14; box-shadow: inset 0 -2px var(--agua); -webkit-user-select: text; user-select: text; touch-action: auto; font-weight: 600; }
+.barra { height: 8px; background: #ffffff1f; transform: skewX(-30deg); max-width: 440px; overflow: hidden; margin: 0 0 12px; }
+.barra b { display: block; height: 100%; background: var(--agua); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s linear; }
+.barra.viva b { transform: scaleX(1); position: relative; animation: corre 1.3s infinite cubic-bezier(.6, 0, .4, 1); }
+@keyframes corre { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+#escribe { z-index: 8; background: #08060ff2; }
+#formulario { padding: max(18px, var(--t)) max(28px, var(--r)) 18px max(28px, var(--l)); width: min(100%, 640px); margin: 0 auto; align-self: start; }
+#formulario .campo, #formulario button { max-width: none; } #formulario .campo { font-size: 24px; }
+#formulario div { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#gira { z-index: 9; background: #08060ff2; place-items: center; text-align: center; }
+#gira svg { width: 96px; animation: gira 2.4s infinite ease-in-out; }
+@keyframes gira { 0%, 25% { transform: rotate(0) } 55%, 100% { transform: rotate(-90deg) } }
+@media (prefers-reduced-motion: reduce) { #gira svg { animation: none; transform: rotate(-90deg) } }
+#quienes { position: absolute; right: max(18px, var(--r)); bottom: max(10px, var(--b)); width: auto; min-height: 44px; margin: 0; padding: 4px 12px; background: none; font-size: 14px; font-weight: 600; opacity: .7; }
+#creditos { z-index: 7; padding: max(22px, var(--t)) max(28px, var(--r)) max(22px, var(--b)) max(28px, var(--l)); display: block; font-size: 15px; font-weight: 500; }
+#creditos h2 { font-size: 20px; margin: 22px 0 6px; } #creditos p { max-width: 80ch; margin: 0 0 5px; } #creditos button { position: sticky; top: 0; width: auto; background: #2a2140; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="orillas"></div>
+
+<main class="capa" id="portada" hidden>
+  <div class="fondo"><i></i><i></i></div>
+  <div class="caja">
+    <img class="logo" src="logo.webp" alt="IKAL R: Rayo Negro" width="1400" height="444">
+    <section id="panel" aria-live="polite"></section>
+  </div>
+  <button id="quienes" hidden>Créditos</button>
+</main>
+
+<div class="capa" id="creditos" hidden></div>
+
+<div class="capa" id="escribe" hidden>
+  <form id="formulario" autocomplete="off">
+    <h1 id="pregunta"></h1>
+    <input class="campo" id="texto" type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" aria-labelledby="pregunta">
+    <div><button class="si"><span>Listo</span></button><button type="button" id="deja"><span>Cancelar</span></button></div>
+  </form>
+</div>
+
+<div class="capa" id="gira" hidden>
+  <div>
+    <svg viewBox="0 0 48 48" fill="none" stroke="#3fd6ff" stroke-width="2.4" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 39h6"/></svg>
+    <h1>Gira tu teléfono</h1>
+    <p>IKAL R se juega acostado.</p>
+  </div>
+</div>
+
+<template id="t-sin">
+  <h1>A este link le falta un pedazo</h1>
+  <p>Pide el link completo a quien te lo pasó, o pégalo aquí.</p>
+  <input class="campo" id="pega" placeholder="Pega el link completo" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Link completo">
+  <button class="si" data-haz="pega"><span>Abrir</span></button>
+</template>
+
+<template id="t-iphone">
+  <h1>Ponlo en tu pantalla de inicio</h1>
+  <ol>
+    <li><span>Toca Compartir <svg viewBox="0 0 24 24" fill="none" stroke="#3fd6ff" stroke-width="2" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v10h14V11h-1"/></svg>. Si no lo ves, está en el botón •••</span></li>
+    <li><span>Elige «Agregar a inicio». Si no sale, toca antes «Ver más»</span></li>
+    <li><span>Abre IKAL R desde ahí: queda a pantalla completa</span></li>
+  </ol>
+  <button data-haz="jugar"><span>Jugar aquí de una vez<small data-peso="juego"></small></span></button>
+</template>
+
+<template id="t-android">
+  <h1>Descarga la app</h1>
+  <p>Al terminar, abre el archivo ikal-r.apk. Si Android pregunta, permite instalar desde tu navegador.</p>
+  <button class="si" data-haz="apk"><span>Descargar para Android<small data-peso="apk"></small></span></button>
+  <button data-haz="jugar"><span>Jugar aquí sin instalar<small data-peso="juego"></small></span></button>
+</template>
+
+<template id="t-compu">
+  <h1>Hecho para tu teléfono</h1>
+  <p>Abre este mismo link en el teléfono: en Android descarga la app y en iPhone se agrega al inicio.</p>
+  <button class="si" data-haz="jugar"><span>Jugar aquí<small data-peso="juego"></small></span></button>
+  <button data-haz="apk"><span>Descargar para Android<small data-peso="apk"></small></span></button>
+</template>
+
+<template id="t-carga">
+  <h1 id="que">Descargando el juego</h1>
+  <div class="barra" id="barra"><b></b></div>
+  <p id="cuanto">Solo la primera vez. Después abre rápido y sin internet.</p>
+</template>
+
+<template id="t-listo">
+  <h1>Listo</h1>
+  <button class="si" data-haz="empezar"><span>Toca para jugar</span></button>
+</template>
+
+<template id="t-bajo">
+  <h1>Ya se descargó</h1>
+  <ol>
+    <li><span>Abre ikal-r.apk desde tus descargas</span></li>
+    <li><span>Si Android pregunta, permite instalar desde este navegador</span></li>
+    <li><span>Toca Instalar y busca IKAL R entre tus apps</span></li>
+  </ol>
+  <button data-haz="apk"><span>Descargar otra vez</span></button>
+</template>
+
+<template id="t-error">
+  <h1 id="falla">Algo falló</h1>
+  <p id="porque"></p>
+  <button class="si" data-haz="otra"><span>Intentar otra vez</span></button>
+</template>
+
+<script src="programas.js"></script>
+<script src="paquete.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
